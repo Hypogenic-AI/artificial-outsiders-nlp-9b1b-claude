@@ -1,0 +1,9 @@
+# Exclude full dataset files (large binary Arrow files)
+*/full/
+*.arrow
+*.parquet
+
+# Keep sample JSON files and documentation
+!*.json
+!*.md
+!.gitignore

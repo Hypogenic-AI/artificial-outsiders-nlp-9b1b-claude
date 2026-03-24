@@ -1,0 +1,23 @@
+PDF: papers/2504.05228_noveltybench_humanlike_diversity.pdf
+Total pages: 18
+Pages per chunk: 1
+
+Chunks:
+  2504.05228_noveltybench_humanlike_diversity_chunk_001.pdf: page 1
+  2504.05228_noveltybench_humanlike_diversity_chunk_002.pdf: page 2
+  2504.05228_noveltybench_humanlike_diversity_chunk_003.pdf: page 3
+  2504.05228_noveltybench_humanlike_diversity_chunk_004.pdf: page 4
+  2504.05228_noveltybench_humanlike_diversity_chunk_005.pdf: page 5
+  2504.05228_noveltybench_humanlike_diversity_chunk_006.pdf: page 6
+  2504.05228_noveltybench_humanlike_diversity_chunk_007.pdf: page 7
+  2504.05228_noveltybench_humanlike_diversity_chunk_008.pdf: page 8
+  2504.05228_noveltybench_humanlike_diversity_chunk_009.pdf: page 9
+  2504.05228_noveltybench_humanlike_diversity_chunk_010.pdf: page 10
+  2504.05228_noveltybench_humanlike_diversity_chunk_011.pdf: page 11
+  2504.05228_noveltybench_humanlike_diversity_chunk_012.pdf: page 12
+  2504.05228_noveltybench_humanlike_diversity_chunk_013.pdf: page 13
+  2504.05228_noveltybench_humanlike_diversity_chunk_014.pdf: page 14
+  2504.05228_noveltybench_humanlike_diversity_chunk_015.pdf: page 15
+  2504.05228_noveltybench_humanlike_diversity_chunk_016.pdf: page 16
+  2504.05228_noveltybench_humanlike_diversity_chunk_017.pdf: page 17
+  2504.05228_noveltybench_humanlike_diversity_chunk_018.pdf: page 18

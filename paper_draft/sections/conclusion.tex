@@ -1,0 +1,24 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced the \outsider hypothesis---that LLM-generated documents receiving
+divergent interestingness ratings from multiple LLMs are more likely to appeal to
+humans---and provided the first empirical test across three experiments and three
+datasets. Our results show that while LLMs do exhibit meaningful disagreement on
+interestingness (H1 confirmed), this disagreement does not reliably predict human
+interest (H2 not supported). The disagreement signal is driven primarily by model
+calibration differences and text verbosity rather than content-level quality.
+A notable counter-finding is that LLM consensus score positively predicts human-rated
+complexity ($\rho = 0.252$, $p < 0.001$), suggesting that collective LLM judgment
+captures some aspects of content substance.
+
+The key takeaway for practitioners is that inter-LLM disagreement should not be used
+as a standalone filter for identifying human-interesting content. Multi-model panels
+remain valuable for their aggregated judgments, but the variance among panel members
+is better understood as noise---driven by calibration and verbosity---than as a signal.
+
+Future work should test the \outsider hypothesis on creative and editorial content,
+where interestingness is a primary quality dimension; use larger, more diverse model
+panels with score normalization; and collect direct human interestingness annotations
+rather than relying on proxy dimensions. Within-model uncertainty (via temperature
+sampling) may also provide a cleaner disagreement signal than between-model variance.

@@ -1,0 +1,37 @@
+PDF: papers/2206.07271_human_heuristics_ai_language.pdf
+Total pages: 32
+Pages per chunk: 1
+
+Chunks:
+  2206.07271_human_heuristics_ai_language_chunk_001.pdf: page 1
+  2206.07271_human_heuristics_ai_language_chunk_002.pdf: page 2
+  2206.07271_human_heuristics_ai_language_chunk_003.pdf: page 3
+  2206.07271_human_heuristics_ai_language_chunk_004.pdf: page 4
+  2206.07271_human_heuristics_ai_language_chunk_005.pdf: page 5
+  2206.07271_human_heuristics_ai_language_chunk_006.pdf: page 6
+  2206.07271_human_heuristics_ai_language_chunk_007.pdf: page 7
+  2206.07271_human_heuristics_ai_language_chunk_008.pdf: page 8
+  2206.07271_human_heuristics_ai_language_chunk_009.pdf: page 9
+  2206.07271_human_heuristics_ai_language_chunk_010.pdf: page 10
+  2206.07271_human_heuristics_ai_language_chunk_011.pdf: page 11
+  2206.07271_human_heuristics_ai_language_chunk_012.pdf: page 12
+  2206.07271_human_heuristics_ai_language_chunk_013.pdf: page 13
+  2206.07271_human_heuristics_ai_language_chunk_014.pdf: page 14
+  2206.07271_human_heuristics_ai_language_chunk_015.pdf: page 15
+  2206.07271_human_heuristics_ai_language_chunk_016.pdf: page 16
+  2206.07271_human_heuristics_ai_language_chunk_017.pdf: page 17
+  2206.07271_human_heuristics_ai_language_chunk_018.pdf: page 18
+  2206.07271_human_heuristics_ai_language_chunk_019.pdf: page 19
+  2206.07271_human_heuristics_ai_language_chunk_020.pdf: page 20
+  2206.07271_human_heuristics_ai_language_chunk_021.pdf: page 21
+  2206.07271_human_heuristics_ai_language_chunk_022.pdf: page 22
+  2206.07271_human_heuristics_ai_language_chunk_023.pdf: page 23
+  2206.07271_human_heuristics_ai_language_chunk_024.pdf: page 24
+  2206.07271_human_heuristics_ai_language_chunk_025.pdf: page 25
+  2206.07271_human_heuristics_ai_language_chunk_026.pdf: page 26
+  2206.07271_human_heuristics_ai_language_chunk_027.pdf: page 27
+  2206.07271_human_heuristics_ai_language_chunk_028.pdf: page 28
+  2206.07271_human_heuristics_ai_language_chunk_029.pdf: page 29
+  2206.07271_human_heuristics_ai_language_chunk_030.pdf: page 30
+  2206.07271_human_heuristics_ai_language_chunk_031.pdf: page 31
+  2206.07271_human_heuristics_ai_language_chunk_032.pdf: page 32

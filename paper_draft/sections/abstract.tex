@@ -1,0 +1,20 @@
+LLM-as-a-judge has become the dominant paradigm for evaluating AI-generated content, yet
+recent work reveals that LLMs share highly correlated biases when rating text quality.
+We ask whether this consensus is a bug or a feature: do documents that receive
+\emph{divergent} interestingness ratings from multiple LLMs appeal more to humans
+than documents all LLMs agree are interesting?
+We call such divergent documents \emph{artificial outsiders} and test this hypothesis
+through three complementary experiments.
+First, we assemble a panel of three diverse LLMs (\gptfour, \claude, \llama) to rate
+200 \ultrafeedback responses on interestingness, finding high inter-model correlation
+($\rho \approx 0.77$--$0.79$) but meaningful variance in a subset of documents.
+Second, we analyze 120 \mtbench cases where human and GPT-4 judgments diverge,
+finding a directionally consistent but statistically inconclusive trend
+($p = 0.061$) toward higher LLM disagreement for human-preferred responses.
+Third, we cross-validate against \helpsteer human ratings, finding that LLM disagreement
+correlates only with verbosity ($\rho = 0.211$, $p = 0.003$), not with helpfulness,
+correctness, or complexity.
+Our results show that inter-LLM disagreement on interestingness is driven more by
+model calibration differences than by content-level signals, and does not reliably
+predict human interest.
+We discuss implications for multi-model evaluation design and content curation pipelines.

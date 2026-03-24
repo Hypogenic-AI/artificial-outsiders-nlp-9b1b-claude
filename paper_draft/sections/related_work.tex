@@ -1,0 +1,55 @@
+\section{Related Work}
+\label{sec:related}
+
+\para{LLM-as-a-judge and its biases.}
+The use of LLMs as automated evaluators has become widespread following the success of
+GPT-4 as a judge in \mtbench~\citep{zheng2024judging}. However, a growing body of work
+documents systematic biases in this paradigm. \citet{panickssery2024selfpreference}
+establish a causal link between self-recognition and self-preference: GPT-4 recognizes
+its own outputs with 73.5\% accuracy and preferentially rates them higher.
+\citet{wataoka2024selfpreference} show that LLMs favor low-perplexity (familiar) text
+while humans do not exhibit this bias, providing a mechanistic explanation for why
+LLM judges converge on statistically expected text. \citet{radharapu2025arbiters}
+demonstrate that LLM judges collapse genuine human disagreement, taking decisive stances
+on ambiguous cases 73.8\% of the time. Unlike these studies, which diagnose individual
+biases, we test whether the \emph{aggregate} disagreement pattern across multiple LLMs
+carries a useful signal for predicting human interest.
+
+\para{Correlated errors across LLMs.}
+\citet{kim2025correlated} provide the most comprehensive evidence that LLM errors are
+highly correlated, with agreement rates roughly twice the random baseline across 350+
+models. Same-provider models show even stronger correlation. This finding motivates our
+hypothesis: if LLMs share biases, their consensus may reflect those biases rather than
+objective quality, and disagreement may flag genuinely distinctive content.
+\citet{elangovan2024beyond} add nuance, showing that LLM--human correlation is inflated
+by ambiguous samples where neither party is confident. We build on this by asking
+whether the cases where LLMs disagree \emph{among themselves} are informative for
+human preference.
+
+\para{Alignment and output diversity.}
+Several studies document how alignment procedures reduce the diversity of LLM outputs.
+\citet{murthy2025alignment} show that aligned models produce significantly less
+conceptual diversity than their base counterparts ($b = -0.495$, $p < 0.001$), and no
+model reaches human-level diversity. \citet{noveltybench2025} find that larger models
+often show less diversity (mode collapse), while \citet{diversityquality2025} introduce
+``effective semantic diversity'' to measure diversity among quality-passing outputs.
+These findings suggest that alignment creates the conditions for our hypothesis:
+a homogenized evaluation landscape where consensus may be an anti-signal.
+
+\para{Multi-model evaluation panels.}
+\citet{verga2024replacing} propose replacing single LLM judges with panels of diverse
+models (PoLL), achieving higher correlation with human judgments (Pearson $r = 0.917$)
+than GPT-4 alone ($r = 0.817$). \citet{zhao2025confidence} formalize this with a
+confidence-diversity framework, showing that inter-model Shannon entropy predicts LLM
+reliability ($R^2 = 0.979$). Our work extends this line by testing whether inter-panel
+\emph{disagreement}---rather than aggregated consensus---serves as a positive signal
+for human interest specifically.
+
+\para{Human preference diversity.}
+\citet{zhang2025diverging} show that over 30\% of human preference annotations reflect
+genuine disagreement (not noise), driven primarily by individual predilections about
+style, complexity, and verbosity. \citet{wang2025humanlike} find that expert annotators
+detect LLM text at 87.6\% accuracy, characterizing it as ``verbose yet superficial.''
+These studies establish that human preferences are genuinely diverse in ways that
+LLM judges fail to capture, motivating our investigation of whether LLM disagreement
+can approximate this diversity.

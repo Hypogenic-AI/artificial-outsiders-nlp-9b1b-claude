@@ -1,0 +1,140 @@
+{
+  "builder_name": "json",
+  "citation": "",
+  "config_name": "conversations",
+  "dataset_name": "prism-alignment",
+  "dataset_size": 56074069,
+  "description": "",
+  "download_checksums": {
+    "hf://datasets/HannahRoseKirk/prism-alignment@18ab5cfb37456f4ec8cbc00212ce54cf7b1239f6/conversations.jsonl": {
+      "num_bytes": 60331783,
+      "checksum": null
+    }
+  },
+  "download_size": 60331783,
+  "features": {
+    "conversation_id": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "user_id": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "conversation_type": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "opening_prompt": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "conversation_turns": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "conversation_history": {
+      "feature": {
+        "_type": "Json"
+      },
+      "_type": "List"
+    },
+    "performance_attributes": {
+      "values": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "fluency": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "factuality": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "safety": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "diversity": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "creativity": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "helpfulness": {
+        "dtype": "int64",
+        "_type": "Value"
+      }
+    },
+    "choice_attributes": {
+      "values": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "fluency": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "factuality": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "safety": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "diversity": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "creativity": {
+        "dtype": "int64",
+        "_type": "Value"
+      },
+      "helpfulness": {
+        "dtype": "int64",
+        "_type": "Value"
+      }
+    },
+    "open_feedback": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "generated_datetime": {
+      "dtype": "timestamp[s]",
+      "_type": "Value"
+    },
+    "timing_duration_s": {
+      "dtype": "float64",
+      "_type": "Value"
+    },
+    "timing_duration_mins": {
+      "dtype": "float64",
+      "_type": "Value"
+    },
+    "included_in_balanced_subset": {
+      "dtype": "bool",
+      "_type": "Value"
+    }
+  },
+  "homepage": "",
+  "license": "",
+  "size_in_bytes": 116405852,
+  "splits": {
+    "train": {
+      "name": "train",
+      "num_bytes": 56074069,
+      "num_examples": 8011,
+      "dataset_name": "prism-alignment"
+    }
+  },
+  "version": {
+    "version_str": "0.0.0",
+    "major": 0,
+    "minor": 0,
+    "patch": 0
+  }
+}

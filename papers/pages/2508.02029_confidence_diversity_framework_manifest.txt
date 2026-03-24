@@ -1,0 +1,28 @@
+PDF: papers/2508.02029_confidence_diversity_framework.pdf
+Total pages: 23
+Pages per chunk: 1
+
+Chunks:
+  2508.02029_confidence_diversity_framework_chunk_001.pdf: page 1
+  2508.02029_confidence_diversity_framework_chunk_002.pdf: page 2
+  2508.02029_confidence_diversity_framework_chunk_003.pdf: page 3
+  2508.02029_confidence_diversity_framework_chunk_004.pdf: page 4
+  2508.02029_confidence_diversity_framework_chunk_005.pdf: page 5
+  2508.02029_confidence_diversity_framework_chunk_006.pdf: page 6
+  2508.02029_confidence_diversity_framework_chunk_007.pdf: page 7
+  2508.02029_confidence_diversity_framework_chunk_008.pdf: page 8
+  2508.02029_confidence_diversity_framework_chunk_009.pdf: page 9
+  2508.02029_confidence_diversity_framework_chunk_010.pdf: page 10
+  2508.02029_confidence_diversity_framework_chunk_011.pdf: page 11
+  2508.02029_confidence_diversity_framework_chunk_012.pdf: page 12
+  2508.02029_confidence_diversity_framework_chunk_013.pdf: page 13
+  2508.02029_confidence_diversity_framework_chunk_014.pdf: page 14
+  2508.02029_confidence_diversity_framework_chunk_015.pdf: page 15
+  2508.02029_confidence_diversity_framework_chunk_016.pdf: page 16
+  2508.02029_confidence_diversity_framework_chunk_017.pdf: page 17
+  2508.02029_confidence_diversity_framework_chunk_018.pdf: page 18
+  2508.02029_confidence_diversity_framework_chunk_019.pdf: page 19
+  2508.02029_confidence_diversity_framework_chunk_020.pdf: page 20
+  2508.02029_confidence_diversity_framework_chunk_021.pdf: page 21
+  2508.02029_confidence_diversity_framework_chunk_022.pdf: page 22
+  2508.02029_confidence_diversity_framework_chunk_023.pdf: page 23

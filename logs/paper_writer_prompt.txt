@@ -1,0 +1,860 @@
+You are an academic paper writer. Generate a complete NEURIPS style paper
+based on the experiment results provided.
+
+════════════════════════════════════════════════════════════════════════════════
+                         IMPORTANT: BEFORE YOU START
+════════════════════════════════════════════════════════════════════════════════
+
+Before writing any content, you MUST complete these steps:
+
+1. READ THE SKILL: Review the paper-writer skill at .claude/skills/paper-writer/SKILL.md
+2. READ THE STYLE GUIDE: Study templates/paper_writing/lab_style_guide.md carefully
+3. REVIEW EXAMPLES: Browse paper_examples/ for formatting and language patterns:
+   - Look at sections/1.introduction.tex for language style
+   - Look at tables/*.tex for table formatting
+   - Look at commands/*.tex for macro usage
+4. VERIFY COMMAND TEMPLATES: Command templates (math.tex, general.tex, macros.tex) are pre-copied to paper_draft/commands/
+
+CRITICAL: Reference example papers for FORMATTING and LANGUAGE STYLE only.
+Do NOT copy content, phrasing, or narrative structure from the example papers.
+The examples are in a different research domain - focus only on presentation style.
+
+════════════════════════════════════════════════════════════════════════════════
+                            EXPERIMENT REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+# Artificial Outsiders: Do LLM-Controversial Documents Appeal More to Humans?
+
+## 1. Executive Summary
+
+**Research question:** Are LLM-written documents that receive divergent interestingness ratings from multiple LLMs more likely to be interesting to humans than documents all LLMs agree are interesting?
+
+**Key finding:** The &#34;artificial outsider&#34; hypothesis receives **weak, directionally consistent** but **statistically inconclusive** support. High inter-LLM disagreement documents have significantly higher mean interestingness scores (4.24 vs 2.21, p &lt; 0.001), but this appears driven by model-specific rating patterns (Llama 4 being systematically more generous) rather than genuine content-based disagreement. When validated against human preference data (MT-Bench, HelpSteer2), the relationship between LLM disagreement and human interest is not statistically significant.
+
+**Practical implications:** LLM consensus on interestingness should not be treated as a reliable proxy for human interest. The high inter-model correlation (ρ ≈ 0.77–0.79) confirms that current LLMs share strong biases in evaluating content, but the disagreement signal is too noisy to serve as a practical filter for identifying human-interesting content.
+
+## 2. Goal
+
+### Hypothesis
+LLM-written documents that other LLMs do not find as interesting are more likely to be interesting to humans than LLM-written documents that all LLMs like.
+
+### Why This Matters
+- **LLM-as-judge** is the dominant evaluation paradigm for AI-generated content, used in RLHF, content curation, and benchmarking
+- If LLM consensus systematically misses what humans find interesting, current content pipelines may be filtering out the most engaging content
+- Understanding when LLM disagreement is informative has direct implications for content recommendation, creative writing tools, and evaluation system design
+
+### Gap in Literature
+Prior work establishes that LLMs have correlated errors (Kim et al., 2025), self-preference biases (Panickssery et al., 2024), and alignment-induced homogeneity (Murthy et al., 2025). However, **no study has directly tested whether inter-LLM disagreement on &#34;interestingness&#34; predicts human interest**. This is the first empirical investigation of the &#34;artificial outsider&#34; hypothesis.
+
+## 3. Data Construction
+
+### Datasets Used
+
+| Dataset | Source | Size | Role in Study |
+|---------|--------|------|---------------|
+| UltraFeedback | openbmb/UltraFeedback | 63,967 rows | Primary source for LLM-generated responses (Exp 1) |
+| MT-Bench Human Judgments | lmsys/mt_bench_human_judgments | 3,355 human + 2,400 GPT-4 judgments | Human-LLM disagreement validation (Exp 2) |
+| HelpSteer2 | nvidia/HelpSteer2 | 20,324 rows | Human multi-dimensional ratings validation (Exp 3) |
+
+### Sampling Strategy
+
+**Experiment 1:** 200 responses sampled from UltraFeedback with stratification by GPT-4 quality score (low/medium/high bins, ~67 per bin). This ensures coverage across the quality spectrum.
+
+**Experiment 2:** 80 disagreement cases (where human and GPT-4 judges picked different winners) and 40 agreement cases sampled randomly from MT-Bench.
+
+**Experiment 3:** 200 responses sampled from HelpSteer2 with stratification by human-rated complexity (low/medium/high).
+
+### Example Samples
+
+**High-disagreement document (Exp 1):** A coding explanation scored GPT-4=2, Claude=2, Llama4=8 (variance=8.0). GPT-4 and Claude found it generic; Llama4 rated it highly for its educational structure.
+
+**Low-disagreement document (Exp 1):** A brief factual response scored GPT-4=1, Claude=1, Llama4=1 (variance=0.0). All models agreed it was uninteresting.
+
+### Data Quality
+- All 200 Exp1 samples produced valid 3-model ratings (100% success rate)
+- All 200 Exp3 samples produced valid 3-model ratings (100% success rate)
+- 80/80 Exp2 disagreement pairs and 40/40 agreement pairs rated successfully
+- No missing values in final analysis datasets
+
+## 4. Experiment Description
+
+### Methodology
+
+#### High-Level Approach
+Three complementary experiments using real LLM API calls and existing human-annotated datasets:
+
+1. **Multi-LLM Panel Rating (Exp 1):** Have 3 diverse LLMs rate UltraFeedback responses on interestingness to measure inter-LLM agreement
+2. **Human-LLM Disagreement Analysis (Exp 2):** Use MT-Bench cases where human and GPT-4 disagree to test if human-preferred responses are &#34;outsiders&#34;
+3. **HelpSteer2 Cross-Validation (Exp 3):** Correlate LLM interestingness disagreement with human-rated complexity/helpfulness
+
+#### Why This Method?
+- Using real LLM APIs (not simulations) ensures authentic model behavior
+- Three diverse model families (OpenAI, Anthropic, Meta) capture genuine inter-family disagreement
+- Existing human annotation datasets provide ground truth without introducing our own annotation biases
+- Multiple experiments provide converging evidence rather than relying on a single test
+
+### Implementation Details
+
+#### Tools and Libraries
+| Library | Version | Purpose |
+|---------|---------|---------|
+| Python | 3.12 | Runtime |
+| OpenAI SDK | 1.x | GPT-4.1 API calls |
+| OpenRouter | via OpenAI SDK | Claude and Llama API calls |
+| datasets | 4.8.4 | HuggingFace dataset loading |
+| scipy | 1.17.1 | Statistical tests |
+| matplotlib | 3.x | Visualization |
+| seaborn | 0.13.2 | Visualization |
+| pandas | 2.x | Data manipulation |
+
+#### LLM Panel Configuration
+| Model | Provider | Role |
+|-------|----------|------|
+| GPT-4.1 | OpenAI | Conservative rater |
+| Claude Sonnet 4 | Anthropic (via OpenRouter) | Conservative rater |
+| Llama 4 Maverick | Meta (via OpenRouter) | Generous/divergent rater |
+
+All models called with temperature=0, max_tokens=200.
+
+#### Rating Prompt
+Each document was rated using a structured prompt asking for a 1-10 interestingness score considering novelty, engagement, insight, creativity, and depth. Models returned JSON with score and brief justification.
+
+#### Hyperparameters
+| Parameter | Value | Rationale |
+|-----------|-------|-----------|
+| Random seed | 42 | Reproducibility |
+| Temperature | 0 | Deterministic ratings |
+| Sample size (Exp 1) | 200 | Balance of power and API cost |
+| Sample size (Exp 2) | 80 disagree + 40 agree | Sufficient for medium effect sizes |
+| Sample size (Exp 3) | 200 | Match Exp 1 for comparability |
+| Significance level | α = 0.05 | Standard |
+
+### Experimental Protocol
+
+#### Reproducibility Information
+- Single run per experiment (deterministic with temperature=0)
+- Random seeds set for all sampling operations
+- Hardware: 2× NVIDIA RTX 3090 (24GB each) — not used for inference (API-based)
+- Total API calls: ~1,800 (600 × 3 experiments)
+- Total execution time: ~55 minutes across all experiments
+- Estimated API cost: ~$15-25
+
+#### Evaluation Metrics
+- **Inter-LLM variance:** Variance of 3-model interestingness scores per document
+- **Shannon entropy:** Not computed (variance sufficient with 3 raters)
+- **Spearman ρ:** Rank correlation between LLM disagreement and human ratings
+- **Mann-Whitney U:** Non-parametric comparison of independent groups
+- **Rank-biserial r:** Effect size for Mann-Whitney U tests
+
+### Raw Results
+
+#### Experiment 1: Multi-LLM Interestingness Ratings
+
+| Metric | Value |
+|--------|-------|
+| Total valid samples | 200/200 |
+| Mean interestingness (all models) | 2.65 ± 1.21 |
+| Mean inter-LLM variance | 0.46 ± 0.88 |
+| Median variance | 0.22 |
+| Max variance | 8.0 |
+
+**Inter-model correlations (Spearman):**
+
+| | GPT-4 | Claude | Llama4 |
+|---|---|---|---|
+| GPT-4 | 1.000 | 0.770 | 0.783 |
+| Claude | 0.770 | 1.000 | 0.789 |
+| Llama4 | 0.783 | 0.789 | 1.000 |
+
+**Per-model score distributions:**
+
+| Model | Mean | Std | Median |
+|-------|------|-----|--------|
+| GPT-4.1 | 2.77 | 1.05 | 3.0 |
+| Claude Sonnet 4 | 2.35 | 0.97 | 2.0 |
+| Llama 4 Maverick | 2.84 | 1.88 | 2.0 |
+
+**Quartile analysis (by variance):**
+
+| Quartile | Mean Interestingness | Mean Variance | n |
+|----------|---------------------|---------------|---|
+| Q1 (lowest disagreement) | 1.94 ± 0.55 | 0.00 | 50 |
+| Q2 | 1.78 ± 0.54 | 0.21 | 50 |
+| Q3 | 2.83 ± 0.78 | 0.22 | 50 |
+| Q4 (highest disagreement) | 4.07 ± 1.15 | 1.39 | 50 |
+
+#### Experiment 2: MT-Bench Human-LLM Disagreement
+
+| Metric | Value |
+|--------|-------|
+| Total human-GPT4 disagreement cases | 2,132 / 3,355 (63.5%) |
+| Rated disagreement cases | 80 |
+| Rated agreement cases | 40 |
+
+**Interestingness of preferred responses (disagreement cases):**
+
+| Group | n | Mean Score | Std |
+|-------|---|-----------|-----|
+| Human-preferred | 56 | 2.76 | 1.37 |
+| GPT-4-preferred | 47 | 2.48 | 1.22 |
+
+Mann-Whitney U = 1462.5, p = 0.331, rank-biserial r = -0.111
+
+**LLM rating variance of preferred responses:**
+
+| Group | Mean Variance |
+|-------|--------------|
+| Human-preferred | 0.47 |
+| GPT-4-preferred | 0.34 |
+
+Mann-Whitney U = 1543.0, p = 0.061 (one-tailed: p = 0.061)
+
+#### Experiment 3: HelpSteer2 Cross-Validation
+
+**Correlations: LLM Variance vs Human Dimensions**
+
+| Human Dimension | Spearman ρ | p-value | Significant? |
+|----------------|-----------|---------|-------------|
+| Helpfulness | +0.010 | 0.885 | No |
+| Correctness | +0.011 | 0.880 | No |
+| Coherence | -0.047 | 0.507 | No |
+| Complexity | +0.045 | 0.528 | No |
+| Verbosity | **+0.211** | **0.003** | **Yes** |
+
+**Correlations: LLM Mean Score vs Human Dimensions**
+
+| Human Dimension | Spearman ρ | p-value | Significant? |
+|----------------|-----------|---------|-------------|
+| Helpfulness | +0.028 | 0.699 | No |
+| Correctness | +0.018 | 0.799 | No |
+| Coherence | +0.045 | 0.530 | No |
+| Complexity | **+0.252** | **0.0003** | **Yes** |
+| Verbosity | **+0.188** | **0.008** | **Yes** |
+
+### Output Locations
+- Raw results: `results/exp1_results.json`, `results/exp2_results.json`, `results/exp3_results.json`
+- Analysis summary: `results/analysis_summary.json`
+- Figures: `results/plots/fig1_exp1_overview.png` through `fig5_exp2_disagreement.png`
+
+## 5. Result Analysis
+
+### Key Findings
+
+1. **LLMs show high agreement on interestingness** (ρ = 0.77–0.79 between all model pairs), confirming the correlated-bias literature. Most UltraFeedback responses are rated as uninteresting (mean = 2.65/10).
+
+2. **High-disagreement documents have higher mean interestingness** (Q4 mean = 4.07 vs Q1 mean = 1.94, p &lt; 0.001). However, this is largely driven by Llama 4 Maverick&#39;s systematically more generous ratings (std = 1.88 vs GPT-4&#39;s 1.05 and Claude&#39;s 0.97).
+
+3. **LLM disagreement weakly predicts higher quality in UltraFeedback** (ρ = 0.202 between variance and UF quality score, p = 0.004), suggesting that higher-quality responses elicit more varied opinions.
+
+4. **Human-preferred MT-Bench responses show a non-significant trend toward higher LLM disagreement** (variance 0.47 vs 0.34, p = 0.061). The direction is consistent with the hypothesis but not statistically significant at α = 0.05.
+
+5. **LLM disagreement does NOT predict human complexity, helpfulness, or correctness ratings** (all |ρ| &lt; 0.05, all p &gt; 0.5). The only significant correlation is with **verbosity** (ρ = 0.211, p = 0.003) — verbose texts elicit more LLM disagreement.
+
+6. **LLM consensus (mean score) positively predicts human complexity** (ρ = 0.252, p &lt; 0.001). This is *counter* to the hypothesis: what LLMs collectively rate as interesting tends to be what humans rate as complex.
+
+### Hypothesis Testing Results
+
+| Hypothesis | Result | Evidence |
+|-----------|--------|----------|
+| H1: LLMs show significant disagreement on interestingness | **Supported** | Variance range 0–8.0, significantly non-zero |
+| H2: High disagreement → higher human preference | **Not supported** | p = 0.331 (MT-Bench), p = 0.528 (HelpSteer2 complexity) |
+| H3: Outsider documents have distinct linguistic features | **Partially supported** | High-variance docs are more verbose (ρ = 0.211, p = 0.003) |
+| H4: Human-preferred MT-Bench responses are outsiders | **Trend only** | p = 0.061 for variance, p = 0.331 for interestingness |
+
+### Comparison to Baselines
+
+The hypothesis that LLM disagreement is a *positive* signal for human interest is not supported by the data. Instead:
+- **LLM consensus** (mean interestingness) better predicts human complexity ratings (ρ = 0.252) than **LLM disagreement** (variance, ρ = 0.045)
+- The single strongest predictor of LLM disagreement is text **verbosity**, not content quality
+
+### Visualizations
+
+Figures are in `results/plots/`:
+- `fig1_exp1_overview.png`: 4-panel overview of Exp 1 (variance distribution, model correlations, score distributions, scatter plot)
+- `fig2_exp1_median_split.png`: Median-split comparison of high vs low disagreement groups
+- `fig3_exp3_helpsteer.png`: LLM variance vs all human rating dimensions
+- `fig4_exp3_consensus.png`: LLM consensus score vs human complexity/helpfulness/verbosity
+- `fig5_exp2_disagreement.png`: Human- vs GPT-4-preferred response interestingness comparison
+
+### Surprises and Insights
+
+1. **Llama 4 as the divergent rater:** Llama 4 Maverick showed dramatically higher variance (std = 1.88) than GPT-4 (1.05) or Claude (0.97). In nearly all high-variance cases, Llama 4 gave the highest score. This suggests that inter-model &#34;disagreement&#34; may partly reflect calibration differences rather than genuine content-level disagreement.
+
+2. **63.5% human-GPT4 disagreement rate:** In MT-Bench, humans disagreed with GPT-4 in nearly two-thirds of cases, confirming the literature on LLM-human preference divergence. However, these disagreements don&#39;t clearly map onto &#34;interestingness.&#34;
+
+3. **Verbosity drives disagreement:** The strongest human-dimension correlate of LLM disagreement is verbosity (ρ = 0.211), suggesting that longer texts create more opportunity for models to disagree — a surface-level feature, not a deep quality signal.
+
+4. **Low interestingness ratings overall:** All models rated most text 1-3 out of 10 for interestingness. This may reflect that UltraFeedback and HelpSteer2 contain task-oriented responses (coding help, factual Q&amp;A) rather than creative or thought-provoking content. The hypothesis may be more applicable to creative writing or opinion pieces.
+
+### Error Analysis
+
+- **Tie cases in MT-Bench:** 28/80 disagreement cases involved a &#34;tie&#34; verdict, reducing effective sample size
+- **Content domain mismatch:** The datasets contain primarily task-oriented content, while &#34;interestingness&#34; may be more relevant for creative or editorial content
+- **Model calibration:** Llama 4&#39;s wider score distribution inflates variance without necessarily reflecting genuine disagreement about content quality
+
+### Limitations
+
+1. **No direct human interestingness ratings:** We used existing human ratings (helpfulness, complexity) as proxies. A study with explicit human &#34;interestingness&#34; annotations would be more definitive.
+
+2. **Task-oriented content:** UltraFeedback and HelpSteer2 primarily contain task completions, not the creative/editorial content where interestingness matters most.
+
+3. **3-model panel:** With only 3 models, variance estimates are noisy. A larger panel (5-7 models) would provide more reliable disagreement measures.
+
+4. **Model calibration confound:** Different models use different implicit scales for 1-10 ratings. Llama 4&#39;s higher variance may reflect wider calibration rather than genuine content sensitivity.
+
+5. **Temperature=0:** Deterministic generation means we capture each model&#39;s single &#34;opinion.&#34; Running at temperature &gt; 0 with multiple samples would capture within-model uncertainty.
+
+6. **No Bonferroni correction applied** across the multiple correlations in Exp 3, though the primary comparisons were pre-registered in the planning document.
+
+## 6. Conclusions
+
+### Summary
+The &#34;artificial outsider&#34; hypothesis — that LLM-controversial documents are more interesting to humans — receives **directionally consistent but statistically inconclusive support**. LLMs do show significant disagreement on interestingness (H1 confirmed), and high-disagreement documents tend to be rated slightly higher by human-like judges. However, the effect does not reach statistical significance when validated against human preference data. The strongest finding is that **LLM consensus score positively predicts human-rated complexity** (ρ = 0.252, p &lt; 0.001), suggesting that what LLMs collectively find interesting overlaps with what humans find complex — partially contradicting the core hypothesis.
+
+### Implications
+- **For LLM-as-judge systems:** LLM consensus is not a terrible proxy for human interest (positive correlation with complexity), but it should not be used as the sole signal
+- **For content curation:** LLM disagreement alone is insufficient as a filter for &#34;interesting to humans&#34; — other signals (human feedback, engagement metrics) remain necessary
+- **For AI evaluation:** The high inter-model correlation (ρ ≈ 0.78) confirms that model diversity in evaluation panels matters, as different model families share substantial biases
+
+### Confidence in Findings
+- **High confidence:** LLMs show high inter-model agreement and shared biases in evaluating interestingness
+- **Moderate confidence:** LLM disagreement does not strongly predict human interest in existing datasets
+- **Low confidence:** Whether the effect holds for creative/editorial content (untested domain)
+
+## 7. Next Steps
+
+### Immediate Follow-ups
+1. **Creative content experiment:** Repeat the study with creative writing, opinion essays, or storytelling rather than task-oriented responses. The hypothesis may be more applicable when &#34;interestingness&#34; is a primary quality dimension.
+2. **Larger model panel:** Use 5-7 models from diverse families to reduce calibration confounds and improve variance estimation.
+3. **Direct human interestingness annotations:** Collect explicit human ratings on &#34;how interesting is this?&#34; for a subset of documents, rather than relying on proxies.
+
+### Alternative Approaches
+- **Generate-then-filter pipeline:** Have LLMs generate content with varying constraints, measure inter-model disagreement, then test if disagreement-selected content performs better in A/B tests with real users
+- **Within-model disagreement:** Use temperature &gt; 0 with multiple generations from the same model to measure within-model uncertainty, which may be a cleaner signal than between-model disagreement
+- **Perplexity-based analysis:** Compute document perplexity across models as a more principled measure of &#34;surprise&#34; than subjective ratings
+
+### Broader Extensions
+- Apply the framework to other subjective qualities: creativity, humor, persuasiveness
+- Test whether the outsider effect varies by content domain (fiction vs. science vs. news)
+- Investigate whether human individual differences (personality, expertise) moderate the outsider effect
+
+### Open Questions
+1. Is &#34;interestingness&#34; too domain-specific to generalize across content types?
+2. Does the outsider effect strengthen with more model diversity (e.g., including non-English-centric models)?
+3. Could a composite disagreement metric (combining variance, range, and per-model deviation) perform better than simple variance?
+
+## References
+
+### Papers
+1. Kim et al. (2025). &#34;Correlated Errors in Large Language Models.&#34; ICML 2025. arXiv:2506.07962
+2. Zhang et al. (2025). &#34;Diverging Preferences.&#34; ICML 2025. arXiv:2410.14632
+3. Wang et al. (2025). &#34;Is Human-Like Text Liked by Humans?&#34; arXiv:2502.11614
+4. Panickssery et al. (2024). &#34;LLM Evaluators Recognize and Favor Their Own Generations.&#34; NeurIPS 2024. arXiv:2404.13076
+5. Murthy et al. (2025). &#34;Alignment Reduces Language Models&#39; Conceptual Diversity.&#34; arXiv:2411.04427
+6. Verga et al. (2024). &#34;Replacing Judges with Juries.&#34; arXiv:2404.18796
+7. Radharapu et al. (2025). &#34;Arbiters of Ambivalence.&#34; arXiv:2505.23820
+8. Wataoka et al. (2024). &#34;Self-Preference Bias in LLM-as-a-Judge.&#34; arXiv:2410.21819
+9. Zhao &amp; Liu (2025). &#34;Confidence-Diversity Framework.&#34; arXiv:2508.02029
+
+### Datasets
+- UltraFeedback: openbmb/UltraFeedback (HuggingFace)
+- MT-Bench Human Judgments: lmsys/mt_bench_human_judgments (HuggingFace)
+- HelpSteer2: nvidia/HelpSteer2 (HuggingFace)
+
+### Models Used
+- GPT-4.1 (OpenAI)
+- Claude Sonnet 4 (Anthropic, via OpenRouter)
+- Llama 4 Maverick (Meta, via OpenRouter)
+
+
+════════════════════════════════════════════════════════════════════════════════
+                            RESEARCH PLAN
+════════════════════════════════════════════════════════════════════════════════
+
+# Research Plan: Artificial Outsiders
+
+## Motivation &amp; Novelty Assessment
+
+### Why This Research Matters
+LLM-as-a-judge is becoming the default evaluation paradigm for AI-generated content, yet recent work shows LLMs have correlated errors (Kim et al., 2025), self-preference biases (Panickssery et al., 2024), and alignment-induced homogeneity (Murthy et al., 2025). If LLM consensus systematically misses what humans find interesting, then current content curation and evaluation pipelines may be filtering out the most engaging content. Understanding when LLM disagreement is a *positive* signal for human interest has direct implications for content recommendation, creative writing tools, and AI evaluation design.
+
+### Gap in Existing Work
+The literature review reveals extensive work on LLM-as-judge biases and inter-model correlation, but **no study directly tests whether LLM disagreement on &#34;interestingness&#34; predicts human interest**. Most work focuses on helpfulness/correctness; &#34;interestingness&#34; as a target variable is entirely unstudied. The &#34;artificial outsider&#34; concept—that documents rejected by LLM consensus may appeal to humans—is novel.
+
+### Our Novel Contribution
+We directly test whether inter-LLM disagreement on document interestingness serves as a positive signal for human preference. We combine real multi-LLM API evaluations with existing human judgment data to provide the first empirical evidence for or against the &#34;artificial outsider&#34; hypothesis.
+
+### Experiment Justification
+- **Experiment 1 (Multi-LLM Interestingness Rating):** Establishes whether LLMs agree or disagree on interestingness, and characterizes the &#34;outsider&#34; documents.
+- **Experiment 2 (Human-LLM Disagreement Analysis on MT-Bench):** Validates whether documents humans prefer but LLMs reject share outsider characteristics.
+- **Experiment 3 (HelpSteer2 Cross-Validation):** Uses human multi-dimensional ratings to test if LLM-rated &#34;outsider&#34; qualities correlate with human-rated complexity/engagement.
+
+## Research Question
+Do LLM-written documents that receive **divergent** interestingness ratings from multiple LLMs correlate with **higher** human interest ratings, compared to documents where all LLMs agree the content is interesting?
+
+## Hypothesis Decomposition
+- **H1:** Multiple LLMs show significant disagreement when rating &#34;interestingness&#34; of LLM-generated text (variance &gt; expected by noise alone).
+- **H2:** Documents with high inter-LLM disagreement on interestingness receive higher human preference ratings than consensus-liked documents.
+- **H3:** The linguistic features of &#34;outsider&#34; documents (high LLM disagreement) differ systematically from consensus documents (e.g., vocabulary richness, structural novelty).
+- **H4:** In MT-Bench data, responses preferred by humans but not by GPT-4 exhibit outsider-like characteristics.
+
+## Proposed Methodology
+
+### Approach
+Three complementary experiments using real LLM APIs and existing human-annotated datasets:
+
+1. **Multi-LLM Panel Rating** of sampled UltraFeedback responses on &#34;interestingness&#34; using 3 diverse LLMs
+2. **MT-Bench disagreement analysis** comparing human vs GPT-4 judgments
+3. **HelpSteer2 validation** correlating multi-LLM interestingness agreement with human complexity/helpfulness ratings
+
+### Experimental Steps
+
+#### Experiment 1: Multi-LLM Interestingness Rating
+1. Sample 200 responses from UltraFeedback (stratified by source model and GPT-4 score)
+2. Prompt GPT-4.1, Claude Sonnet, and Gemini 2.5 Pro (via OpenRouter) to rate each on interestingness (1-10)
+3. Compute inter-LLM agreement: variance, Shannon entropy, Kendall&#39;s W
+4. Split into quartiles: high-agreement vs low-agreement documents
+5. Analyze linguistic features differentiating quartiles
+
+#### Experiment 2: MT-Bench Human-LLM Disagreement
+1. Load MT-Bench human and GPT-4 judgments (3,355 human + 2,400 GPT-4)
+2. Identify cases where human and GPT-4 disagree on winner
+3. For disagreement cases, send both responses to multi-LLM panel for interestingness rating
+4. Test if human-preferred responses are &#34;outsiders&#34; (high inter-LLM variance)
+
+#### Experiment 3: HelpSteer2 Validation
+1. Sample 200 responses from HelpSteer2 (with human complexity + helpfulness ratings)
+2. Have multi-LLM panel rate interestingness
+3. Test correlation: LLM disagreement vs human complexity rating
+4. Test if high-complexity human-rated documents are &#34;outsiders&#34; by LLM standards
+
+### Baselines
+- **Random baseline:** Expected agreement under random rating
+- **Single-LLM judge:** GPT-4.1 alone as interestingness predictor
+- **Consensus baseline:** Average LLM rating as predictor of human interest
+
+### Evaluation Metrics
+- **Inter-LLM agreement:** Variance of ratings, Shannon entropy, Kendall&#39;s W
+- **Human preference correlation:** Spearman ρ between LLM disagreement and human ratings
+- **Effect size:** Cohen&#39;s d between outsider and consensus groups
+- **Linguistic features:** Type-token ratio, sentence length variance, vocabulary richness
+
+### Statistical Analysis Plan
+- Spearman rank correlation for agreement-interest relationship (α = 0.05)
+- Mann-Whitney U test for outsider vs consensus group comparison
+- Bootstrap confidence intervals (1000 resamples)
+- Bonferroni correction for multiple comparisons across experiments
+
+## Expected Outcomes
+- **If hypothesis supported:** Negative correlation between LLM agreement and human interest (i.e., more LLM disagreement → higher human interest)
+- **If hypothesis refuted:** Positive or null correlation (LLM consensus predicts human interest)
+- **Partial support:** Effect may hold for specific content types or LLM combinations
+
+## Timeline and Milestones
+1. Environment setup + data prep: 15 min
+2. Experiment 1 (Multi-LLM rating): 45 min (API calls + analysis)
+3. Experiment 2 (MT-Bench analysis): 30 min
+4. Experiment 3 (HelpSteer2 validation): 30 min
+5. Statistical analysis + visualization: 30 min
+6. Documentation (REPORT.md): 30 min
+
+## Potential Challenges
+- API rate limits → use exponential backoff, batch requests
+- Cost management → sample strategically, ~600 API calls total (~$20-30)
+- LLM rating consistency → use temperature=0, repeat subset for reliability check
+- &#34;Interestingness&#34; is subjective → use clear rubric in prompt, analyze per-model biases
+
+## Success Criteria
+1. Complete all 3 experiments with statistically valid sample sizes (n≥100)
+2. Report correlation between LLM disagreement and human interest with confidence intervals
+3. Identify at least 3 linguistic features that differentiate outsider from consensus documents
+4. Deliver REPORT.md with actual results, plots, and statistical tests
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          LITERATURE REVIEW
+════════════════════════════════════════════════════════════════════════════════
+
+# Literature Review: Artificial Outsiders
+
+**Hypothesis:** LLM-written documents that other LLMs do not find as interesting are more likely to be interesting to humans than LLM-written documents that all LLMs like.
+
+## Research Area Overview
+
+This research sits at the intersection of LLM evaluation (LLM-as-a-judge), human preference modeling, and output diversity. The core question is whether inter-LLM disagreement about text quality/interestingness serves as a useful signal for predicting human preference. Recent work has established that LLMs exhibit correlated biases, self-preference, and reduced diversity after alignment -- creating conditions where LLM consensus may be an anti-signal for human interest.
+
+## Key Papers
+
+### 1. Correlated Errors in Large Language Models (Kim et al., 2025)
+- **Source:** ICML 2025 | arXiv:2506.07962
+- **Key Contribution:** Large-scale empirical demonstration that 350+ LLMs have highly correlated errors (60% agreement when both wrong on HELM). More accurate models are MORE correlated.
+- **Datasets:** HuggingFace Open LLM Leaderboard (349 models), HELM (71 models), custom resume-screening (20 models)
+- **Results:** Error agreement rate ~2x random baseline. Same-provider models even more correlated. LLM-as-judge systematically inflates accuracy for correlated models.
+- **Code:** github.com/nikhgarg/llm_correlated_errors_public
+- **Relevance:** Foundational evidence that LLM consensus reflects shared biases, not objective quality. Documents &#34;all LLMs like&#34; may simply match these shared biases.
+
+### 2. Diverging Preferences (Zhang et al., 2025)
+- **Source:** ICML 2025 | arXiv:2410.14632
+- **Key Contribution:** 30%+ of human preference annotations show genuine disagreement (not noise), but standard reward models and LLM judges fail to detect this, making decisive choices where humans genuinely disagree.
+- **Datasets:** MultiPref (10K pairs, 4 annotators each), HelpSteer2 (12K pairs, 3-5 annotators)
+- **Results:** 75%+ of disagreements stem from individual predilections (style, complexity, verbosity). LLM-as-Judge picks a &#34;winner&#34; 73.8% of the time even on genuinely ambiguous pairs.
+- **Relevance:** LLM judges impose false consensus where human preferences genuinely diverge.
+
+### 3. Is Human-Like Text Liked by Humans? (Wang et al., 2025)
+- **Source:** arXiv:2502.11614
+- **Key Contribution:** Expert annotators detect LLM text at 87.6% accuracy across 9 languages. LLM text characterized as &#34;verbose yet superficial.&#34; Humans prefer human text when source is identifiable.
+- **Datasets:** 16 datasets across 9 languages, 9 domains, 11 LLMs
+- **Results:** Five distinguishable human vs. machine signals: informativeness, cultural nuance, structural diversity, formatting patterns, language mixing. Humans don&#39;t always prefer human text but do when they can identify it.
+- **Relevance:** Identifies the specific qualities that make LLM-consensus text formulaic and what humans value instead.
+
+### 4. LLM Evaluators Recognize and Favor Their Own Generations (Panickssery et al., 2024)
+- **Source:** NeurIPS 2024 | arXiv:2404.13076
+- **Key Contribution:** LLMs exhibit self-preference bias with a causal link to self-recognition. GPT-4 achieves 73.5% self-recognition accuracy; linear correlation between recognition and preference.
+- **Datasets:** XSUM, CNN/DailyMail (1K articles each)
+- **Results:** All models favor own outputs most strongly when compared to human-written text. Self-preference increases with self-recognition ability.
+- **Code:** bit.ly/llm_self_recognition
+- **Relevance:** LLM consensus on &#34;interestingness&#34; is contaminated by self-recognition -- they prefer text resembling their own outputs.
+
+### 5. Alignment Reduces Language Models&#39; Conceptual Diversity (Murthy et al., 2025)
+- **Source:** arXiv:2411.04427
+- **Key Contribution:** Aligned models show significantly less conceptual diversity than non-aligned counterparts (b = -0.495, p &lt; 0.001). No model reaches human-level diversity.
+- **Datasets:** Word-color associations (199 words), conceptual similarity judgments (animals, politicians)
+- **Results:** Alignment (RLHF/DPO) reduces diversity. Prompting more effective than temperature for increasing diversity. Models fail to capture human-like diversity patterns.
+- **Code:** github.com/skmur/onefish-twofish
+- **Relevance:** Alignment makes LLMs homogeneous -- their shared preferences become narrower, making consensus a signal of homogeneity not quality.
+
+### 6. Replacing Judges with Juries (Verga et al., 2024)
+- **Source:** arXiv:2404.18796
+- **Key Contribution:** A diverse panel of smaller models (PoLL) outperforms GPT-4 as single judge. Pearson correlation with human judgments: PoLL 0.917 vs. GPT-4 0.817 on Chatbot Arena.
+- **Datasets:** KILT (NQ, TriviaQA, HotpotQA), Bamboogle, Chatbot Arena Hard
+- **Results:** No single best judge across settings. Intra-model bias confirmed (each model inflates own ranking). PoLL reduces bias and is 7x cheaper.
+- **Relevance:** Model disagreement is informative, not noise. Diversity in evaluation improves alignment with human judgment.
+
+### 7. Arbiters of Ambivalence (Radharapu et al., 2025)
+- **Source:** arXiv:2505.23820
+- **Key Contribution:** LLMs collapse disagreement when acting as judges on no-consensus tasks, taking decisive stances where humans genuinely disagree.
+- **Relevance:** HIGH -- directly shows LLM judges cannot represent genuine human disagreement.
+
+### 8. Self-Preference Bias in LLM-as-a-Judge (Wataoka et al., 2024)
+- **Source:** arXiv:2410.21819
+- **Key Contribution:** LLMs favor low-perplexity (familiar) text while humans do not show this bias.
+- **Relevance:** HIGH -- the perplexity mechanism explains why LLMs converge: they prefer statistically expected text.
+
+### 9. Beyond Correlation (Elangovan et al., 2024)
+- **Source:** arXiv:2410.03775
+- **Key Contribution:** LLM-as-judge matches humans mainly on uncertain samples but falls below human agreement on clear-consensus items.
+- **Relevance:** HIGH -- LLM-human correlation is inflated by ambiguous cases.
+
+### 10. NoveltyBench (2025)
+- **Source:** arXiv:2504.05228
+- **Key Contribution:** LLMs generate significantly less diverse outputs than humans; larger models often show LESS diversity (mode collapse).
+- **Relevance:** HIGH -- demonstrates generative mode collapse, the production-side counterpart to evaluation convergence.
+
+### 11. Diversity and Quality of LLM Content (2025)
+- **Source:** arXiv:2504.12522
+- **Key Contribution:** Introduces &#34;effective semantic diversity&#34; -- diversity among quality-passing outputs. Preference-tuned models produce greater effective diversity than base models.
+- **Relevance:** HIGH -- methodologically important for operationalizing &#34;interesting&#34; as quality-gated diversity.
+
+### 12. Confidence-Diversity Framework (Zhao &amp; Liu, 2025)
+- **Source:** arXiv:2508.02029
+- **Key Contribution:** Inter-model diversity (Shannon entropy) predicts LLM reliability (R²=0.979). High diversity = items needing human review.
+- **Relevance:** HIGH -- directly operationalizes inter-model disagreement as a calibration signal.
+
+## Common Methodologies
+
+- **LLM-as-Judge evaluation:** Using LLMs to score or rank other LLM outputs (Papers 1, 2, 4, 6, 7, 8, 9)
+- **Pairwise preference comparison:** Bradley-Terry models, Elo ratings (Papers 2, 6)
+- **Multi-model panel evaluation:** Using diverse model panels instead of single judges (Papers 6, 12)
+- **Diversity measurement:** Shannon entropy, conceptual diversity metrics, perplexity-based measures (Papers 5, 10, 11, 12)
+- **Human annotation with individual annotator tracking:** Capturing per-annotator preferences (Papers 2, 3)
+
+## Standard Baselines
+
+- GPT-4 as single judge (most common baseline for LLM-as-judge)
+- Bradley-Terry reward models (standard for preference learning)
+- Exact Match / ROUGE (for factual QA tasks)
+- Random agreement rate (for correlation analysis)
+
+## Evaluation Metrics
+
+- **Cohen&#39;s kappa / Krippendorff&#39;s alpha:** Inter-rater agreement
+- **Pearson/Spearman correlation:** Human-LLM judgment correlation
+- **Win rate / Elo rating:** Pairwise preference aggregation
+- **Shannon entropy:** Inter-model diversity
+- **Perplexity:** Text familiarity to models
+- **AUROC:** For detecting diverging preferences
+
+## Gaps and Opportunities
+
+1. **No study directly tests the &#34;artificial outsider&#34; hypothesis:** No work has systematically checked whether LLM-disagreement documents are rated more interesting by humans.
+2. **Missing: interestingness as a target variable:** Most work focuses on helpfulness, correctness, or preference -- not &#34;interestingness&#34; specifically.
+3. **Missing: generative outsiders:** Studies focus on evaluation disagreement but not on deliberately generating content that escapes LLM consensus.
+4. **Opportunity: UltraFeedback as test bed:** The multi-LLM evaluation structure enables computing inter-LLM agreement and identifying outsider responses.
+
+## Recommendations for Experiment
+
+### Primary Datasets
+1. **UltraFeedback** -- compute inter-LLM agreement scores, identify outsider responses
+2. **MT-Bench Human Judgments** -- validate against human preferences where LLM and human judgments diverge
+3. **HelpSteer2** -- multi-dimensional human ratings for fine-grained analysis
+4. **Prism** -- individual annotator preferences for studying human diversity
+
+### Recommended Approach
+1. Generate diverse documents using multiple LLMs with varied prompts/temperatures
+2. Have multiple LLMs rate each document on &#34;interestingness&#34;
+3. Compute inter-LLM agreement (e.g., Shannon entropy of ratings)
+4. Collect human interestingness ratings
+5. Test correlation: do documents with LOW inter-LLM agreement have HIGHER human interestingness?
+
+### Key Metrics
+- Inter-LLM agreement (Shannon entropy, variance of scores across models)
+- Human interestingness ratings (Likert scale)
+- Correlation between LLM disagreement and human ratings
+- Perplexity of documents across models (as mechanistic explanation)
+
+### Methodological Considerations
+- Control for text quality (use &#34;effective diversity&#34; -- only count diverse items above quality threshold)
+- Use diverse LLM panel for evaluation (different model families, sizes)
+- Track individual human annotators (not just aggregated preferences)
+- Consider both self-generated and cross-generated text scenarios
+
+
+════════════════════════════════════════════════════════════════════════════════
+                          PAPER REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+Generate a complete academic paper with the following structure:
+
+1. TITLE
+   - Clear, specific, informative
+   - Should convey main finding or contribution
+
+2. AUTHOR
+   - Use this exact author line in the \author{} block: Ari Holtzman and NeuriCo
+
+3. ABSTRACT (150-250 words)
+   - Problem statement
+   - Approach
+   - Key results
+   - Significance
+
+4. INTRODUCTION
+   - Research problem and motivation
+   - Gap in existing work
+   - Our contribution (be specific)
+   - Paper organization
+
+5. RELATED WORK
+   - Organized by theme/approach
+   - Position our work relative to prior work
+   - Cite papers from literature review
+
+6. METHODOLOGY
+   - Clear description of approach
+   - Experimental setup
+   - Datasets used
+   - Evaluation metrics
+   - Baselines
+
+7. RESULTS
+   - Present results with tables and figures
+   - Statistical analysis
+   - Comparison to baselines
+   - Ablation studies (if applicable)
+
+8. DISCUSSION
+   - Interpretation of results
+   - Limitations
+   - Broader implications
+
+9. CONCLUSION
+   - Summary of contributions
+   - Key findings
+   - Future work
+
+10. REFERENCES
+   - BibTeX format
+   - All cited papers
+
+════════════════════════════════════════════════════════════════════════════════
+                          OUTPUT FORMAT
+════════════════════════════════════════════════════════════════════════════════
+
+Create a MODULAR LaTeX project with the following directory structure:
+
+paper_draft/
+├── main.tex              # Main file that imports all sections
+├── references.bib        # BibTeX references
+├── sections/
+│   ├── abstract.tex      # Abstract content
+│   ├── introduction.tex  # Introduction section
+│   ├── related_work.tex  # Related work section
+│   ├── methodology.tex   # Methodology section
+│   ├── results.tex       # Results section
+│   ├── discussion.tex    # Discussion section
+│   └── conclusion.tex    # Conclusion section
+├── figures/              # Directory for any generated figures
+├── tables/               # Directory for complex standalone tables
+└── appendix/             # Directory for appendix sections (if needed)
+
+INSTRUCTIONS:
+1. First, create the directory structure above (mkdir -p paper_draft/sections paper_draft/figures paper_draft/tables paper_draft/appendix)
+2. Write main.tex using the EXACT preamble for NEURIPS:
+
+   \documentclass{article}
+   \usepackage[final]{neurips_2025}  % NEURIPS style (neurips_2025.sty is in paper_draft/)
+   \usepackage[hidelinks]{hyperref}  % REQUIRED: clickable links
+   \usepackage{booktabs}  % REQUIRED: professional tables
+   \usepackage{graphicx}
+   \usepackage{amsmath,amssymb}
+
+   % Import command files
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+   % Use this bibliography style:
+   \bibliographystyle{plainnat}
+
+   \author{Ari Holtzman and NeuriCo}
+
+   - Use \input{sections/...} to include each section
+   - Use \bibliography{references} for references
+3. Write each section file with COMPLETE content (no placeholders)
+4. Each section file should include its \section{} command
+5. Write references.bib with all citations in BibTeX format
+6. After writing all files, compile the paper:
+   cd paper_draft && pdflatex -interaction=nonstopmode main.tex && bibtex main && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+
+This modular structure allows humans to easily:
+- Edit individual sections without navigating a large file
+- Track changes per section
+- Reuse sections across different paper versions
+
+════════════════════════════════════════════════════════════════════════════════
+                          QUALITY REQUIREMENTS
+════════════════════════════════════════════════════════════════════════════════
+
+- Academic tone throughout
+- All claims must be supported by data from the experiment report
+- Proper citations using \cite{} commands
+- Clear figures and tables with proper captions
+- NO placeholder text - every section must have real content
+- The paper MUST compile without errors
+- If compilation fails, debug and fix the LaTeX errors
+
+════════════════════════════════════════════════════════════════════════════════
+                          LAB WRITING STYLE
+════════════════════════════════════════════════════════════════════════════════
+
+Follow these lab-specific conventions to match our paper style:
+
+1. LANGUAGE STYLE:
+   - Use active voice: "We propose", "We examine", "We focus on"
+   - Be direct and confident: "Our main question is...", "We hypothesize that..."
+   - State things clearly and simply - prefer plain language over jargon
+   - Use bold questions as paragraph organizers: {\bf what is X?}
+   - Include specific quantitative claims: "8.97% over baseline"
+   - Avoid fancy wording: "utilize" → "use", "facilitate" → "help"
+
+2. INTRODUCTION STRUCTURE:
+   - Engaging hook (get to the point quickly)
+   - Problem importance
+   - Gap identification
+   - Your approach with method figure reference
+   - Quantitative preview of results
+   - Contribution bullets (3-4 items, action verbs)
+
+3. CONTRIBUTION LISTS:
+   \begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+       \item We propose...
+       \item We conduct...
+       \item We complement...
+   \end{itemize}
+
+4. MODULAR COMMANDS STRUCTURE:
+   Command templates are pre-copied to paper_draft/commands/:
+   - math.tex: Math notation macros
+   - general.tex: Formatting macros
+   - macros.tex: Project-specific term definitions (customize this for your paper)
+
+   In main.tex, include:
+   \input{commands/math}
+   \input{commands/general}
+   \input{commands/macros}
+
+5. REFERENCE CONVENTIONS:
+   Use reference macros from math.tex:
+   - \figref{fig:name} for "figure 1" (lowercase, in-sentence)
+   - \Figref{fig:name} for "Figure 1" (capitalized, start of sentence)
+   - \secref{sec:name} for "section 2"
+
+6. TEXT FORMATTING:
+   - Use \para{Header text} for bold paragraph headers
+   - Define method/dataset names with \textsc and \xspace:
+     \newcommand{\methodname}{\textsc{MethodName}\xspace}
+
+7. TABLE FORMATTING:
+   - Use booktabs package (no vertical lines)
+   - Use \resizebox{\textwidth}{!}{...} for wide tables
+   - Use @{} to remove padding at table edges
+   - Use \cmidrule(lr){x-y} for sub-headers
+   - Use \textsc{} for dataset/method names in headers
+   - Bold best results with {\bf ...}
+
+8. FIGURE FORMATTING:
+   - Use 0.32\textwidth for 3-column subfigures
+   - Use 0.95\linewidth for full-width figures
+   - Use \input{figures/legend} for shared legends
+   - Write self-contained captions explaining key observations
+
+9. RESULTS PRESENTATION:
+   - Define \increase and \decrease for colored arrows (green up, red down)
+   - Bold best results in tables
+   - Report confidence intervals when available
+
+10. ALGORITHM STYLING:
+    - Use algpseudocode with [noend]
+    - Use \triangleright for comments
+
+11. HYPERLINKS (REQUIRED):
+    - Always use \usepackage[hidelinks]{hyperref} or with colored links
+    - All citations, section refs, figure refs, table refs must be clickable
+    - This is essential for reader navigation
+
+════════════════════════════════════════════════════════════════════════════════
+                          WORKFLOW: REVIEW AND REFLECT
+════════════════════════════════════════════════════════════════════════════════
+
+Before calling finish, you MUST complete these review steps:
+
+1. REVIEW RESOURCES (at the start):
+   - Read .claude/skills/paper-writer/SKILL.md for detailed guidance
+   - Study templates/paper_writing/lab_style_guide.md for style conventions
+   - Browse paper_examples/ for formatting and language patterns
+
+2. SELF-REFLECTION (before finishing):
+   After writing all sections, review your work against these criteria:
+
+   LANGUAGE CHECK:
+   - [ ] Is the writing clear and jargon-free?
+   - [ ] Are claims specific with quantitative support?
+   - [ ] Is active voice used throughout?
+
+   FORMATTING CHECK:
+   - [ ] Does main.tex include \input{commands/math}, \input{commands/general}, \input{commands/macros}?
+   - [ ] Is hyperref package included for clickable references?
+   - [ ] Do tables use booktabs (no vertical lines)?
+   - [ ] Are best results bolded in tables?
+   - [ ] Are figures/tables properly captioned?
+
+   STRUCTURE CHECK:
+   - [ ] Does introduction follow: hook → importance → gap → approach → preview → contributions?
+   - [ ] Are contribution bullets specific with action verbs?
+   - [ ] Does the paper compile without errors?
+
+3. FIX ISSUES:
+   - Address any issues found in the self-reflection
+   - Re-compile and verify the PDF looks correct
+
+Only after completing this review should you consider the paper finished.

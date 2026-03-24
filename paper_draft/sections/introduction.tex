@@ -1,0 +1,54 @@
+\section{Introduction}
+\label{sec:intro}
+
+When multiple LLMs are asked to judge the same piece of text, they tend to agree---often
+too much. \citet{kim2025correlated} show that over 350 LLMs exhibit error correlations
+roughly twice the random baseline, and \citet{panickssery2024selfpreference} demonstrate
+that LLMs systematically favor text resembling their own outputs. This raises a
+provocative question: if LLM judges share strong biases, might the documents they
+\emph{disagree} about be precisely the ones humans find most interesting?
+
+We call this the \textbf{artificial outsider hypothesis}: LLM-generated documents that
+receive divergent interestingness ratings from a panel of LLMs are more likely to
+appeal to humans than documents the panel unanimously endorses. The intuition is
+straightforward. If alignment and pretraining induce a shared ``aesthetic'' across
+model families~\citep{murthy2025alignment}, then LLM consensus may select for
+formulaic, predictable text, while genuine disagreement may flag content that breaks
+the mold in ways humans find engaging.
+
+This hypothesis has practical stakes. LLM-as-a-judge is now the default evaluation
+paradigm for RLHF, content curation, and benchmark construction~\citep{zheng2024judging}.
+If LLM consensus systematically filters out human-interesting content, then current
+pipelines may be optimizing for the wrong signal. Understanding when inter-model
+disagreement is informative---rather than noise---has direct implications for content
+recommendation, creative writing tools, and evaluation system design.
+
+Despite extensive work on LLM evaluation biases, no prior study directly tests whether
+inter-LLM disagreement on \emph{interestingness} predicts human interest. Most work
+focuses on helpfulness or correctness~\citep{zhang2025diverging, wang2024helpsteer2};
+interestingness as a target variable is entirely unstudied. We address this gap with
+three experiments that combine real multi-LLM API evaluations with existing
+human-annotated datasets.
+
+\para{Our contributions.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item We formalize the \outsider hypothesis and provide the first empirical test of
+    whether inter-LLM disagreement on interestingness predicts human preference, using
+    a panel of three diverse LLMs across three model families.
+    \item We conduct three complementary experiments---multi-LLM panel rating on
+    \ultrafeedback, human--LLM disagreement analysis on \mtbench, and cross-validation
+    against \helpsteer human ratings---providing converging evidence from multiple
+    datasets and evaluation paradigms.
+    \item We find that the hypothesis receives directionally consistent but statistically
+    inconclusive support: LLM disagreement correlates primarily with verbosity
+    ($\rho = 0.211$, $p = 0.003$) and model calibration differences, not with
+    human-relevant content quality, challenging the assumption that disagreement signals
+    are inherently informative.
+\end{itemize}
+
+The rest of this paper is organized as follows. \Secref{sec:related} reviews related
+work on LLM-as-a-judge biases, inter-model correlation, and diversity.
+\Secref{sec:method} describes our experimental methodology.
+\Secref{sec:results} presents results across all three experiments.
+\Secref{sec:discussion} discusses implications and limitations, and
+\secref{sec:conclusion} concludes.

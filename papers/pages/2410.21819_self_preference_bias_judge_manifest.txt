@@ -1,0 +1,16 @@
+PDF: papers/2410.21819_self_preference_bias_judge.pdf
+Total pages: 11
+Pages per chunk: 1
+
+Chunks:
+  2410.21819_self_preference_bias_judge_chunk_001.pdf: page 1
+  2410.21819_self_preference_bias_judge_chunk_002.pdf: page 2
+  2410.21819_self_preference_bias_judge_chunk_003.pdf: page 3
+  2410.21819_self_preference_bias_judge_chunk_004.pdf: page 4
+  2410.21819_self_preference_bias_judge_chunk_005.pdf: page 5
+  2410.21819_self_preference_bias_judge_chunk_006.pdf: page 6
+  2410.21819_self_preference_bias_judge_chunk_007.pdf: page 7
+  2410.21819_self_preference_bias_judge_chunk_008.pdf: page 8
+  2410.21819_self_preference_bias_judge_chunk_009.pdf: page 9
+  2410.21819_self_preference_bias_judge_chunk_010.pdf: page 10
+  2410.21819_self_preference_bias_judge_chunk_011.pdf: page 11

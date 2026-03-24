@@ -1,0 +1,17 @@
+{
+  "exp1": {
+    "n_samples": 200,
+    "mean_variance": 0.45555555555555555,
+    "median_variance": 0.22222222222222224
+  },
+  "exp2": {
+    "n_disagreements": 56,
+    "human_pref_mean": 2.761904761904762,
+    "gpt4_pref_mean": 2.4751773049645394
+  },
+  "exp3": {
+    "n_samples": 200,
+    "variance_complexity_rho": 0.044898387441507946,
+    "variance_complexity_p": 0.5278459586123185
+  }
+}

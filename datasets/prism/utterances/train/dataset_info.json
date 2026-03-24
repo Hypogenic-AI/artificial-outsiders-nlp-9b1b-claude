@@ -1,0 +1,90 @@
+{
+  "builder_name": "json",
+  "citation": "",
+  "config_name": "utterances",
+  "dataset_name": "prism-alignment",
+  "dataset_size": 52304847,
+  "description": "",
+  "download_checksums": {
+    "hf://datasets/HannahRoseKirk/prism-alignment@18ab5cfb37456f4ec8cbc00212ce54cf7b1239f6/utterances.jsonl": {
+      "num_bytes": 68231088,
+      "checksum": null
+    }
+  },
+  "download_size": 68231088,
+  "features": {
+    "utterance_id": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "interaction_id": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "conversation_id": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "user_id": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "turn": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "within_turn_id": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "conversation_type": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "user_prompt": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "model_response": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "model_name": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "model_provider": {
+      "dtype": "string",
+      "_type": "Value"
+    },
+    "score": {
+      "dtype": "int64",
+      "_type": "Value"
+    },
+    "if_chosen": {
+      "dtype": "bool",
+      "_type": "Value"
+    },
+    "included_in_balanced_subset": {
+      "dtype": "bool",
+      "_type": "Value"
+    }
+  },
+  "homepage": "",
+  "license": "",
+  "size_in_bytes": 120535935,
+  "splits": {
+    "train": {
+      "name": "train",
+      "num_bytes": 52304847,
+      "num_examples": 68371,
+      "dataset_name": "prism-alignment"
+    }
+  },
+  "version": {
+    "version_str": "0.0.0",
+    "major": 0,
+    "minor": 0,
+    "patch": 0
+  }
+}

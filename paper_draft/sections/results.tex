@@ -1,0 +1,221 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Experiment 1: Multi-LLM Panel Ratings}
+\label{sec:results_exp1}
+
+\para{LLMs show high agreement on interestingness.}
+\Tabref{tab:model_correlations} reports pairwise Spearman correlations between the
+three panel models. All pairs achieve $\rho \geq 0.77$, confirming the correlated-bias
+finding of \citet{kim2025correlated} in the specific domain of interestingness evaluation.
+Most \ultrafeedback responses are rated as uninteresting: the overall mean score is
+$2.65 \pm 1.21$ on a 1--10 scale.
+
+\begin{table}[t]
+    \centering
+    \caption{Pairwise Spearman rank correlations ($\rho$) between panel models on
+    interestingness ratings ($n = 200$). All correlations are significant at $p < 0.001$.}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        & \textsc{GPT-4.1} & \textsc{Claude} & \textsc{Llama 4} \\
+        \midrule
+        \textsc{GPT-4.1} & 1.000 & 0.770 & 0.783 \\
+        \textsc{Claude} & 0.770 & 1.000 & 0.789 \\
+        \textsc{Llama 4} & 0.783 & 0.789 & 1.000 \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:model_correlations}
+\end{table}
+
+\para{Per-model calibration differs substantially.}
+\Tabref{tab:model_distributions} shows that while \gptfour and \claude have similar
+means (2.77 and 2.35) and standard deviations (1.05 and 0.97), \llama exhibits nearly
+twice the standard deviation (1.88) despite a similar median (2.0). This wider
+dispersion means that \llama drives most of the observed inter-model variance.
+
+\begin{table}[t]
+    \centering
+    \caption{Per-model interestingness score distributions ($n = 200$). \llama shows
+    substantially higher variance than the other two models.}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Model & Mean & Std & Median \\
+        \midrule
+        \textsc{GPT-4.1} & 2.77 & 1.05 & 3.0 \\
+        \textsc{Claude Sonnet 4} & 2.35 & 0.97 & 2.0 \\
+        \textsc{Llama 4 Maverick} & 2.84 & \textbf{1.88} & 2.0 \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:model_distributions}
+\end{table}
+
+\para{High-disagreement documents have higher mean scores.}
+\Tabref{tab:quartiles} presents the quartile analysis by inter-LLM variance.
+Documents in the highest-disagreement quartile (Q4) have a mean interestingness of
+$4.07 \pm 1.15$, compared to $1.94 \pm 0.55$ for the lowest-disagreement quartile (Q1).
+This difference is highly significant (Mann-Whitney $U$, $p < 0.001$).
+However, this result must be interpreted with caution: because \llama is the
+systematically more generous rater, high variance largely reflects cases where \llama
+diverges upward from the other two models, inflating both variance \emph{and} the
+mean.
+
+\begin{table}[t]
+    \centering
+    \caption{Quartile analysis by inter-LLM variance. Higher disagreement quartiles
+    show higher mean interestingness, but this is driven primarily by \llama's
+    upward divergence.}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Quartile & Mean Interest. & Mean Variance & $n$ \\
+        \midrule
+        Q1 (low disagree.) & $1.94 \pm 0.55$ & 0.00 & 50 \\
+        Q2 & $1.78 \pm 0.54$ & 0.21 & 50 \\
+        Q3 & $2.83 \pm 0.78$ & 0.22 & 50 \\
+        Q4 (high disagree.) & $\mathbf{4.07 \pm 1.15}$ & 1.39 & 50 \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:quartiles}
+\end{table}
+
+\Figref{fig:exp1_overview} provides a visual overview of Experiment~1, showing the
+variance distribution, inter-model correlations, score distributions, and the
+relationship between variance and mean interestingness.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/fig1_exp1_overview.png}
+    \caption{Overview of Experiment~1. \figtop shows the distribution of inter-LLM
+    variance (left) and pairwise model correlations (right). \figbottom shows per-model
+    score distributions (left) and mean interestingness vs.\ variance (right). Most
+    documents cluster at low variance and low interestingness; high-variance cases
+    correspond to \llama rating upward.}
+    \label{fig:exp1_overview}
+\end{figure}
+
+\subsection{Experiment 2: \mtbench Human--LLM Disagreement}
+\label{sec:results_exp2}
+
+\para{Humans disagree with GPT-4 in 63.5\% of cases.}
+Of 3,355 \mtbench human judgments, 2,132 (63.5\%) disagree with the corresponding
+GPT-4 judgment, consistent with prior findings on LLM--human preference
+divergence~\citep{zhang2025diverging}.
+
+\para{Human-preferred responses trend toward higher interestingness, but not significantly.}
+\Tabref{tab:exp2_results} compares the interestingness ratings of human-preferred and
+GPT-4-preferred responses in the 80 disagreement cases. Human-preferred responses
+receive slightly higher mean interestingness ($2.76$ vs.\ $2.48$), but the difference
+is not statistically significant (Mann-Whitney $U = 1462.5$, $p = 0.331$, rank-biserial
+$r = -0.111$).
+
+\begin{table}[t]
+    \centering
+    \caption{Interestingness of preferred responses in \mtbench disagreement cases.
+    Human-preferred responses trend higher but the difference is not significant.}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Group & $n$ & Mean Score & Std \\
+        \midrule
+        Human-preferred & 56 & 2.76 & 1.37 \\
+        GPT-4-preferred & 47 & 2.48 & 1.22 \\
+        \midrule
+        \multicolumn{4}{@{}l}{Mann-Whitney $U = 1462.5$, $p = 0.331$, $r = -0.111$} \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:exp2_results}
+\end{table}
+
+\para{Outsider trend at marginal significance.}
+Human-preferred responses show higher mean inter-LLM variance ($0.47$) than
+GPT-4-preferred responses ($0.34$), with a marginal one-tailed $p$-value of $0.061$
+(Mann-Whitney $U = 1543.0$). This is consistent with the direction predicted by the
+\outsider hypothesis but does not reach conventional significance at $\alpha = 0.05$.
+\Figref{fig:exp2} illustrates this comparison.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.85\linewidth]{figures/fig5_exp2_disagreement.png}
+    \caption{Comparison of interestingness ratings for human-preferred vs.\
+    GPT-4-preferred responses in \mtbench disagreement cases. The distributions
+    overlap substantially, with human-preferred responses showing a slight
+    rightward shift.}
+    \label{fig:exp2}
+\end{figure}
+
+\subsection{Experiment 3: \helpsteer Cross-Validation}
+\label{sec:results_exp3}
+
+\para{LLM disagreement predicts verbosity, not quality.}
+\Tabref{tab:exp3_variance} reports Spearman correlations between inter-LLM variance and
+each human-rated dimension in \helpsteer. The only significant correlation is with
+verbosity ($\rho = 0.211$, $p = 0.003$). Correlations with helpfulness, correctness,
+coherence, and complexity are all near zero and non-significant.
+
+\begin{table}[t]
+    \centering
+    \caption{Spearman correlations between LLM-based measures and human-rated dimensions
+    in \helpsteer ($n = 200$). Significant results ($p < 0.05$) in \textbf{bold}.}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \multirow{2}{*}{Human Dimension} & \multicolumn{2}{c}{LLM Variance} & \multicolumn{2}{c}{LLM Mean Score} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        & $\rho$ & $p$ & $\rho$ & $p$ \\
+        \midrule
+        Helpfulness & $+0.010$ & $0.885$ & $+0.028$ & $0.699$ \\
+        Correctness & $+0.011$ & $0.880$ & $+0.018$ & $0.799$ \\
+        Coherence & $-0.047$ & $0.507$ & $+0.045$ & $0.530$ \\
+        Complexity & $+0.045$ & $0.528$ & $\mathbf{+0.252}$ & $\mathbf{<0.001}$ \\
+        Verbosity & $\mathbf{+0.211}$ & $\mathbf{0.003}$ & $\mathbf{+0.188}$ & $\mathbf{0.008}$ \\
+        \bottomrule
+    \end{tabular}
+    \label{tab:exp3_variance}
+\end{table}
+
+\para{LLM consensus predicts human-rated complexity.}
+In contrast to the disagreement signal, the LLM consensus score (mean across three
+models) shows a moderate positive correlation with human-rated complexity
+($\rho = 0.252$, $p < 0.001$). This finding runs \emph{counter} to the \outsider
+hypothesis: what LLMs collectively rate as interesting tends to be what humans rate
+as complex. \Figref{fig:exp3_helpsteer} and \Figref{fig:exp3_consensus} visualize
+these relationships.
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/fig3_exp3_helpsteer.png}
+        \caption{LLM variance vs.\ human dimensions.}
+        \label{fig:exp3_helpsteer}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/fig4_exp3_consensus.png}
+        \caption{LLM consensus vs.\ human dimensions.}
+        \label{fig:exp3_consensus}
+    \end{subfigure}
+    \caption{Experiment~3 results on \helpsteer. \captiona~LLM inter-model variance
+    correlates significantly only with verbosity. \captionb~LLM consensus score
+    (mean interestingness) positively predicts human-rated complexity ($\rho = 0.252$)
+    and verbosity ($\rho = 0.188$).}
+    \label{fig:exp3_combined}
+\end{figure}
+
+\subsection{Hypothesis Testing Summary}
+
+\Tabref{tab:hypothesis_summary} summarizes the results for each of our four hypotheses.
+
+\begin{table}[t]
+    \centering
+    \caption{Summary of hypothesis testing results across all three experiments.}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        Hypothesis & Result & Key Evidence \\
+        \midrule
+        H1: LLMs show significant disagreement & \textbf{Supported} & Variance range 0--8.0, significantly non-zero \\
+        H2: High disagreement $\rightarrow$ higher human pref. & Not supported & $p = 0.331$ (MT-Bench), $p = 0.528$ (HelpSteer2) \\
+        H3: Outsiders have distinct features & Partially supported & High-variance docs are more verbose ($\rho = 0.211$) \\
+        H4: Human-preferred responses are outsiders & Trend only & $p = 0.061$ for variance, $p = 0.331$ for interestingness \\
+        \bottomrule
+    \end{tabular}
+    }
+    \label{tab:hypothesis_summary}
+\end{table}

@@ -1,0 +1,78 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\para{The outsider hypothesis is directionally consistent but not confirmed.}
+Across all three experiments, we find a consistent directional trend: documents with
+higher inter-LLM disagreement tend to score slightly higher on interestingness and
+align weakly with human preference. However, this trend does not reach statistical
+significance in any experiment with human ground truth. The strongest evidence comes
+from Experiment~2, where human-preferred \mtbench responses show marginally higher
+LLM variance ($p = 0.061$), but this falls short of the conventional $\alpha = 0.05$
+threshold. We conclude that inter-LLM disagreement on interestingness is, at best,
+a very weak signal for human interest.
+
+\para{Model calibration confounds the disagreement signal.}
+A critical finding is that \llama exhibits nearly twice the standard deviation of
+\gptfour and \claude (1.88 vs.\ 1.05 and 0.97). In nearly all high-variance cases,
+\llama gives the highest score. This means that what we measure as ``inter-model
+disagreement'' is substantially driven by calibration differences---\llama uses a wider
+portion of the 1--10 scale---rather than genuine content-level disagreement about
+interestingness. Future work should normalize scores within each model before computing
+variance, or use rank-based disagreement measures that are invariant to calibration.
+
+\para{Verbosity drives disagreement more than content quality.}
+The only significant human-dimension correlate of LLM disagreement in Experiment~3 is
+verbosity ($\rho = 0.211$, $p = 0.003$). Longer texts provide more material for models
+to evaluate differently, creating mechanical opportunities for disagreement. This is a
+surface-level feature, not a deep quality signal. Combined with the calibration confound,
+it suggests that inter-LLM variance on interestingness primarily captures text length
+and model-specific scale usage rather than anything about content engagement.
+
+\para{LLM consensus partially works.}
+Counter to the \outsider hypothesis, the LLM consensus score (mean across models)
+positively predicts human-rated complexity ($\rho = 0.252$, $p < 0.001$). This suggests
+that what LLMs collectively find interesting overlaps meaningfully with what humans find
+complex or substantive. LLM consensus is not a perfect proxy---correlations with
+helpfulness and correctness are near zero---but it is a better predictor of human-relevant
+dimensions than disagreement is.
+
+\para{Implications for multi-model evaluation.}
+Our findings complement the panel-of-judges literature~\citep{verga2024replacing,
+zhao2025confidence} with a cautionary note. While diverse model panels improve
+evaluation quality through aggregation, the \emph{disagreement} among panel members
+should not be naively interpreted as a signal for content quality or human appeal.
+The high inter-model correlations ($\rho \approx 0.78$) confirm that current LLM
+families share substantial evaluation biases, and the variance that does exist reflects
+calibration artifacts more than content-level insights.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+\para{No direct human interestingness ratings.}
+Our strongest limitation is the absence of explicit human ``interestingness'' annotations.
+We use existing human ratings (helpfulness, complexity, pairwise preference) as proxies.
+A study collecting direct human interestingness judgments on the same documents would
+provide more definitive evidence.
+
+\para{Task-oriented content domain.}
+\ultrafeedback and \helpsteer consist primarily of task completions---coding help,
+factual Q\&A, and instruction following. These are domains where interestingness is
+secondary to correctness. The \outsider hypothesis may be more applicable to creative
+writing, opinion essays, or storytelling, where interestingness is a primary quality
+dimension.
+
+\para{Three-model panel.}
+With only three models, our variance estimates are noisy. A larger panel of 5--7 models
+from diverse families would provide more reliable disagreement measurements and reduce
+the outsized influence of any single model's calibration.
+
+\para{Temperature-zero evaluation.}
+We use temperature $= 0$ for deterministic ratings, capturing each model's single
+``opinion.'' Running at temperature $> 0$ with multiple samples per model would capture
+within-model uncertainty, potentially providing a cleaner disagreement signal than
+between-model variance alone.
+
+\para{Multiple comparisons.}
+In Experiment~3, we compute correlations against five human dimensions without applying
+Bonferroni correction. While our primary hypotheses were specified in advance, the
+verbosity finding should be interpreted with this caveat.

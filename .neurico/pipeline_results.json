@@ -1,0 +1,27 @@
+{
+  "success": true,
+  "stages": {
+    "resource_finder": {
+      "success": true,
+      "completion_marker": "/workspaces/artificial-outsiders-nlp-9b1b-claude/.resource_finder_complete",
+      "outputs": {
+        "literature_review": "/workspaces/artificial-outsiders-nlp-9b1b-claude/literature_review.md",
+        "resources_catalog": "/workspaces/artificial-outsiders-nlp-9b1b-claude/resources.md",
+        "papers_dir": "/workspaces/artificial-outsiders-nlp-9b1b-claude/papers",
+        "datasets_dir": "/workspaces/artificial-outsiders-nlp-9b1b-claude/datasets",
+        "code_dir": "/workspaces/artificial-outsiders-nlp-9b1b-claude/code"
+      },
+      "log_file": "/workspaces/artificial-outsiders-nlp-9b1b-claude/logs/resource_finder_claude.log",
+      "transcript_file": "/workspaces/artificial-outsiders-nlp-9b1b-claude/logs/resource_finder_claude_transcript.jsonl",
+      "elapsed_time": 2501.0696036815643
+    },
+    "experiment_runner": {
+      "success": true,
+      "return_code": 0,
+      "elapsed_time": 4169.569842576981,
+      "log_file": "/workspaces/artificial-outsiders-nlp-9b1b-claude/logs/execution_claude.log",
+      "transcript_file": "/workspaces/artificial-outsiders-nlp-9b1b-claude/logs/execution_claude_transcript.jsonl"
+    }
+  },
+  "work_dir": "/workspaces/artificial-outsiders-nlp-9b1b-claude"
+}

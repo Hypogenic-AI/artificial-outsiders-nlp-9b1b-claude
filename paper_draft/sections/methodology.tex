@@ -1,0 +1,97 @@
+\section{Methodology}
+\label{sec:method}
+
+We design three complementary experiments to test the \outsider hypothesis from different
+angles. Each experiment combines real LLM API evaluations with existing human-annotated
+datasets, avoiding the need for new human annotation while still grounding our analysis
+in human judgments.
+
+\subsection{LLM Evaluation Panel}
+\label{sec:panel}
+
+We assemble a panel of three LLMs from different model families to maximize diversity
+of evaluation perspective:
+
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
+    \item \gptfour (OpenAI)---a frontier model known for conservative, well-calibrated ratings.
+    \item \claude (Anthropic, via OpenRouter)---trained with Constitutional AI, providing
+    a different alignment approach.
+    \item \llama (Meta, via OpenRouter)---an open-weight model with distinct pretraining data.
+\end{itemize}
+
+All models are called with temperature $= 0$ and max tokens $= 200$ for deterministic,
+concise responses. Each document is rated using a structured prompt asking for a 1--10
+interestingness score considering novelty, engagement, insight, creativity, and depth.
+Models return JSON with a numeric score and brief justification.
+
+\subsection{Experiment 1: Multi-LLM Interestingness Rating}
+\label{sec:exp1}
+
+\para{Data.} We sample 200 responses from \ultrafeedback~\citep{ultrafeedback},
+stratified by GPT-4 quality score into low, medium, and high bins ($\sim$67 per bin)
+to ensure coverage across the quality spectrum.
+
+\para{Procedure.} Each of the three panel models rates all 200 responses on
+interestingness (1--10 scale). We compute inter-LLM agreement using variance of the
+three scores per document. We then split documents into quartiles by variance and
+analyze how mean interestingness and linguistic features differ across quartiles.
+
+\para{Metrics.} We report Spearman rank correlations between all model pairs,
+per-model score distributions, and quartile-level statistics. We use Mann-Whitney $U$
+tests for group comparisons with rank-biserial $r$ as effect size.
+
+\subsection{Experiment 2: Human--LLM Disagreement Analysis}
+\label{sec:exp2}
+
+\para{Data.} We use the \mtbench human judgments dataset~\citep{zheng2024judging},
+which contains 3,355 human pairwise judgments and 2,400 GPT-4 judgments on the same
+response pairs. We identify cases where human and GPT-4 judges disagree on the winner
+and sample 80 disagreement cases and 40 agreement cases.
+
+\para{Procedure.} For each sampled case, we send both responses (human-preferred and
+GPT-4-preferred) to our three-model panel for interestingness rating. We then test
+two predictions of the \outsider hypothesis: (1)~human-preferred responses receive
+higher interestingness ratings than GPT-4-preferred responses, and (2)~human-preferred
+responses exhibit higher inter-LLM variance (\ie they are ``outsiders'').
+
+\para{Metrics.} Mann-Whitney $U$ test comparing interestingness scores and variance
+between human-preferred and GPT-4-preferred groups, with rank-biserial $r$ for effect
+size.
+
+\subsection{Experiment 3: \helpsteer Cross-Validation}
+\label{sec:exp3}
+
+\para{Data.} We sample 200 responses from \helpsteer~\citep{wang2024helpsteer2},
+stratified by human-rated complexity into low, medium, and high bins. \helpsteer provides
+multi-dimensional human ratings across helpfulness, correctness, coherence, complexity,
+and verbosity.
+
+\para{Procedure.} Our three-model panel rates all 200 responses on interestingness.
+We then compute Spearman correlations between LLM-based measures (inter-model variance
+and mean interestingness score) and each of the five human-rated dimensions.
+
+\para{Metrics.} Spearman $\rho$ with $p$-values for all correlations. Significance
+threshold $\alpha = 0.05$.
+
+\subsection{Hypotheses}
+\label{sec:hypotheses}
+
+We test four specific hypotheses:
+\begin{description}[leftmargin=0pt,itemsep=2pt]
+    \item[H1:] Multiple LLMs show significant disagreement when rating interestingness
+    (\ie variance exceeds what noise alone would produce).
+    \item[H2:] Documents with high inter-LLM disagreement receive higher human preference
+    ratings than consensus-liked documents.
+    \item[H3:] Outsider documents have distinct linguistic features that differentiate
+    them from consensus documents.
+    \item[H4:] In \mtbench data, responses preferred by humans but not by GPT-4 exhibit
+    outsider-like characteristics (higher inter-LLM variance).
+\end{description}
+
+\subsection{Baselines and Controls}
+
+We compare the disagreement signal against two baselines: (1)~a \textbf{single-judge
+baseline} using \gptfour interestingness score alone as a predictor of human ratings,
+and (2)~a \textbf{consensus baseline} using the mean score across all three models.
+If the \outsider hypothesis holds, inter-LLM variance should outperform both baselines
+as a predictor of human interest.
