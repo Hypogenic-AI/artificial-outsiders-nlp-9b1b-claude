@@ -1,0 +1,17 @@
+idea:
+  title: Artificial Outsiders
+  domain: nlp
+  hypothesis: 'LLM-written documents that other LLMs do not find as interesting are
+    more likely to be interesting to humans than LLM-written documents that all LLMs
+    like.
+
+    '
+  metadata:
+    author: Ari Holtzman
+    source: IdeaHub
+    source_url: https://hypogenic.ai/ideahub/idea/R7zjLRzbbRZzxjzKEQJS
+    idea_id: artificial_outsiders_20260324_151419_dd16bc07
+    created_at: '2026-03-24T15:14:19.577734'
+    status: submitted
+    github_repo_name: artificial-outsiders-nlp-9b1b-claude
+    github_repo_url: https://github.com/Hypogenic-AI/artificial-outsiders-nlp-9b1b-claude
